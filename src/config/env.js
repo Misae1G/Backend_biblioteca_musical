@@ -20,13 +20,11 @@ const config = {
     jwtSecret: process.env.JWT_SECRET,
     jwtExpira: process.env.JWT_EXPIRES_IN || '8h',
     frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
-    smtp: {
-        host: process.env.SMTP_HOST,
-        puerto: Number(process.env.SMTP_PORT) || 465,
-        usuario: process.env.SMTP_USER,
-        clave: process.env.SMTP_PASS,
-        remitente: process.env.MAIL_FROM || process.env.SMTP_USER,
-        configurado: Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS),
+    correo: {
+        apiKey: process.env.BREVO_API_KEY,
+        remitente: process.env.MAIL_FROM,
+        nombreRemitente: process.env.MAIL_FROM_NAME || 'Biblioteca Musical',
+        configurado: Boolean(process.env.BREVO_API_KEY && process.env.MAIL_FROM),
     },
 }
 

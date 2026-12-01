@@ -1,36 +1,31 @@
-import nodemailer from 'nodemailer'
+import { BrevoClient } from '@getbrevo/brevo'
 import config from '../config/env.js'
 
-let transporte
+let cliente
 
-const obtenerTransporte = () => {
-    transporte ??= nodemailer.createTransport({
-        host: config.smtp.host,
-        port: config.smtp.puerto,
-        secure: config.smtp.puerto === 465,
-        auth: { user: config.smtp.usuario, pass: config.smtp.clave },
-    })
-    return transporte
+const obtenerCliente = () => {
+    cliente ??= new BrevoClient({ apiKey: config.correo.apiKey })
+    return cliente
 }
 
 const escaparHtml = (t) =>
     String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
-// En desarrollo, sin SMTP configurado, el correo se imprime en la terminal
+// En desarrollo, sin Brevo configurado, el correo se imprime en la terminal
 export const enviarCorreo = async ({ para, asunto, texto, html }) => {
-    if (!config.smtp.configurado) {
+    if (!config.correo.configurado) {
         if (config.entorno === 'production') {
-            throw new Error('El correo no está configurado (variables SMTP_*)')
+            throw new Error('El correo no está configurado (variables BREVO_API_KEY y MAIL_FROM)')
         }
         console.log(`\n[CORREO SIMULADO] Para: ${para}\nAsunto: ${asunto}\n${texto}\n`)
         return
     }
-    await obtenerTransporte().sendMail({
-        from: config.smtp.remitente,
-        to: para,
+    await obtenerCliente().transactionalEmails.sendTransacEmail({
+        sender: { name: config.correo.nombreRemitente, email: config.correo.remitente },
+        to: [{ email: para }],
         subject: asunto,
-        text: texto,
-        html,
+        textContent: texto,
+        htmlContent: html,
     })
 }
 

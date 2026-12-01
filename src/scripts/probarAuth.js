@@ -7,9 +7,8 @@ import jwt from 'jsonwebtoken'
 import Usuario from '../models/Usuario.js'
 
 // Sin correo real durante las pruebas
-process.env.SMTP_HOST = ''
-process.env.SMTP_USER = ''
-process.env.SMTP_PASS = ''
+process.env.BREVO_API_KEY = ''
+process.env.MAIL_FROM = ''
 
 let nombreBase = ''
 try {
