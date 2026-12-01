@@ -61,6 +61,3 @@ src/
 └── index.js
 ```
 
-## Estado del proyecto
-
-En desarrollo. Fase actual: planificación y preparación.
