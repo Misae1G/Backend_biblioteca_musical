@@ -68,14 +68,27 @@ const textoFiltros = ({ desde, hasta }) => {
 
 const porNumero = (a, b) => porTexto(a.numero, b.numero)
 
+// Cuenta de una sola pasada cuántas obras tiene cada carpeta (clave: _id de la carpeta como texto)
+const contarPorCarpeta = (obras, cuentaSi = () => true) => {
+    const cuentas = new Map()
+    for (const o of obras) {
+        const id = o.carpeta?._id
+        if (id === undefined || id === null || !cuentaSi(o)) continue
+        const clave = String(id)
+        cuentas.set(clave, (cuentas.get(clave) ?? 0) + 1)
+    }
+    return cuentas
+}
+
 // ---------- Obras ----------
 
 export const construirObras = ({ obras, carpetas, totalInactivas }) => {
     const nombreCarpeta = (o) => o.carpeta?.numero ?? 'Sin carpeta'
+    const obrasPorCarpeta = contarPorCarpeta(obras)
     const filasCarpeta = [...carpetas].sort(porNumero).map((c) => ({
         carpeta: c.numero,
         ubicacion: c.ubicacionFisica ?? '',
-        obras: obras.filter((o) => String(o.carpeta?._id) === String(c._id)).length,
+        obras: obrasPorCarpeta.get(String(c._id)) ?? 0,
     }))
 
     return {
@@ -125,15 +138,17 @@ export const construirInventario = ({ obras, carpetas }) => {
     const estados = Object.keys(DISPONIBILIDAD)
     const cuantas = (estado) => obras.filter((o) => estadoDisponibilidad(o) === estado).length
 
+    const obrasPorCarpeta = contarPorCarpeta(obras)
+    const disponiblesPorCarpeta = contarPorCarpeta(obras, (o) => estadoDisponibilidad(o) === 'disponible')
     const filasCarpeta = [...carpetas].sort(porNumero).map((c) => {
-        const deCarpeta = obras.filter((o) => String(o.carpeta?._id) === String(c._id))
-        const disponibles = deCarpeta.filter((o) => estadoDisponibilidad(o) === 'disponible').length
+        const total = obrasPorCarpeta.get(String(c._id)) ?? 0
+        const disponibles = disponiblesPorCarpeta.get(String(c._id)) ?? 0
         return {
             carpeta: c.numero,
             ubicacion: c.ubicacionFisica ?? '',
-            obras: deCarpeta.length,
+            obras: total,
             disponibles,
-            noDisponibles: deCarpeta.length - disponibles,
+            noDisponibles: total - disponibles,
         }
     })
 
